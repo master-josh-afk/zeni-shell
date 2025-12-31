@@ -1,0 +1,3 @@
+module assets.terminal
+
+singleton TerminalThemeService 1.0 TerminalThemeService.qml

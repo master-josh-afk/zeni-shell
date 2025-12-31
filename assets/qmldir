@@ -1,0 +1,4 @@
+module assets
+
+# Terminal theme support
+terminal/TerminalThemeService 1.0 terminal/TerminalThemeService.qml

@@ -1,0 +1,2 @@
+module colorscheme
+singleton ColorSchemeService 1.0 ColorSchemeService.qml

@@ -1,0 +1,24 @@
+module Components
+AppLauncher 1.0 popups/launcher/AppLauncher.qml
+Bar 1.0 Bar.qml
+UnifiedBar 1.0 UnifiedBar.qml
+BatteryPopup 1.0 popups/power/BatteryPopup.qml
+CalendarPopup 1.0 popups/system/CalendarPopup.qml
+Dashboard 1.0 popups/dashboard/Dashboard.qml
+FileBrowserDialog 1.0 popups/dialogs/FileBrowserDialog.qml
+Lockscreen 1.0 popups/system/Lockscreen.qml
+M3IconButton 1.0 theme/M3IconButton.qml
+singleton M3Theme 1.0 theme/M3Theme.qml
+PowerMenu 1.0 popups/power/PowerMenu.qml
+SettingsCard 1.0 settings/SettingsCard.qml
+SettingsItem 1.0 settings/SettingsItem.qml
+SettingsSection 1.0 settings/SettingsSection.qml
+SettingsSlider 1.0 settings/SettingsSlider.qml
+SettingsToggle 1.0 settings/SettingsToggle.qml
+BarSettingsPanel 1.0 settings/BarSettingsPanel.qml
+SettingsWindow 1.0 settings/SettingsWindow.qml
+VolumePopup 1.0 popups/media/VolumePopup.qml
+WallpaperDrawer 1.0 popups/wallpaper/WallpaperDrawer.qml
+WallpaperPicker 1.0 popups/wallpaper/WallpaperPicker.qml
+WifiPopup 1.0 popups/network/WifiPopup.qml
+BluetoothPopup 1.0 popups/network/BluetoothPopup.qml

@@ -1,0 +1,48 @@
+module ui
+
+# ============================================
+# Base Window Types
+# ============================================
+PopupBase 1.0 PopupBase.qml
+PanelPopupBase 1.0 PanelPopupBase.qml
+FloatingWindowBase 1.0 FloatingWindowBase.qml
+PanelBase 1.0 PanelBase.qml
+DrawerBase 1.0 DrawerBase.qml
+OverlayBase 1.0 OverlayBase.qml
+
+# ============================================
+# Buttons
+# ============================================
+Button 1.0 Button.qml
+IconButton 1.0 IconButton.qml
+ToggleButton 1.0 ToggleButton.qml
+FloatingActionButton 1.0 FloatingActionButton.qml
+
+# ============================================
+# Input Controls
+# ============================================
+Slider 1.0 Slider.qml
+Switch 1.0 Switch.qml
+Checkbox 1.0 Checkbox.qml
+TextField 1.0 TextField.qml
+SearchField 1.0 SearchField.qml
+
+# ============================================
+# Display Components
+# ============================================
+Card 1.0 Card.qml
+Badge 1.0 Badge.qml
+Chip 1.0 Chip.qml
+ProgressBar 1.0 ProgressBar.qml
+CircularProgress 1.0 CircularProgress.qml
+Divider 1.0 Divider.qml
+Avatar 1.0 Avatar.qml
+Icon 1.0 Icon.qml
+Tooltip 1.0 Tooltip.qml
+
+# ============================================
+# Layout Components
+# ============================================
+ScrollArea 1.0 ScrollArea.qml
+ListItem 1.0 ListItem.qml
+Section 1.0 Section.qml

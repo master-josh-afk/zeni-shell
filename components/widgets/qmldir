@@ -1,0 +1,35 @@
+module widgets
+
+BarWidgetLoader 1.0 BarWidgetLoader.qml
+DraggableBarWidget 1.0 DraggableBarWidget.qml
+
+# Workspaces
+WorkspacesBarWidget 1.0 workspaces/WorkspacesBarWidget.qml
+WorkspaceIndicatorDots 1.0 workspaces/WorkspaceIndicatorDots.qml
+WorkspaceIndicatorHorizontal 1.0 workspaces/WorkspaceIndicatorHorizontal.qml
+WorkspaceIndicatorPills 1.0 workspaces/WorkspaceIndicatorPills.qml
+WorkspaceIndicatorVertical 1.0 workspaces/WorkspaceIndicatorVertical.qml
+
+# System
+BatteryBarWidget 1.0 system/BatteryBarWidget.qml
+BluetoothBarWidget 1.0 system/BluetoothBarWidget.qml
+SystemMonitorWidget 1.0 system/SystemMonitorWidget.qml
+VolumeBarWidget 1.0 system/VolumeBarWidget.qml
+WifiBarWidget 1.0 system/WifiBarWidget.qml
+
+# Media
+MusicWidget 1.0 media/MusicWidget.qml
+
+# Info
+ActiveWindowBarWidget 1.0 info/ActiveWindowBarWidget.qml
+ClockBarWidget 1.0 info/ClockBarWidget.qml
+
+# Modules
+ClipboardBarWidget 1.0 modules/ClipboardBarWidget.qml
+DashboardBarWidget 1.0 modules/DashboardBarWidget.qml
+NotificationBarWidget 1.0 modules/NotificationBarWidget.qml
+RecordingIndicator 1.0 modules/RecordingIndicator.qml
+ScreenRecordBarWidget 1.0 modules/ScreenRecordBarWidget.qml
+
+# Layout
+CenterDisplayWidget 1.0 layout/CenterDisplayWidget.qml

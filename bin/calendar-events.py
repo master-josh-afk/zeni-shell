@@ -1,0 +1,117 @@
+#!/usr/bin/env python3
+"""Fetch calendar events from Evolution Data Server."""
+import gi
+import json
+import sys
+import time
+from datetime import datetime, timezone
+
+gi.require_version('EDataServer', '1.2')
+gi.require_version('ECal', '2.0')
+gi.require_version('ICalGLib', '3.0')
+
+from gi.repository import ECal, EDataServer, ICalGLib
+
+start_time = int(sys.argv[1])
+end_time = int(sys.argv[2])
+
+all_events = []
+
+def safe_get_time(ical_time):
+    """Safely get time from ICalTime object."""
+    if not ical_time:
+        return None
+
+    try:
+        if not ical_time.is_utc():
+            ical_time = ical_time.convert_to_zone(ICalGLib.Timezone.get_utc_timezone())
+
+        year = ical_time.get_year()
+        month = ical_time.get_month()
+        day = ical_time.get_day()
+
+        if year < 1970 or year > 2100 or month < 1 or month > 12 or day < 1 or day > 31:
+            return None
+
+        if ical_time.is_date():
+            local_struct = time.struct_time((year, month, day, 0, 0, 0, 0, 0, -1))
+            return int(time.mktime(local_struct))
+
+        hour = ical_time.get_hour()
+        minute = ical_time.get_minute()
+        second = ical_time.get_second()
+
+        dt = datetime(year, month, day, hour, minute, second, tzinfo=timezone.utc)
+        return int(dt.timestamp())
+    except Exception:
+        return None
+
+registry = EDataServer.SourceRegistry.new_sync(None)
+sources = registry.list_sources(EDataServer.SOURCE_EXTENSION_CALENDAR)
+
+for source in sources:
+    if not source.get_enabled():
+        continue
+
+    calendar_name = source.get_display_name()
+
+    try:
+        client = ECal.Client.connect_sync(
+            source,
+            ECal.ClientSourceType.EVENTS,
+            30,
+            None
+        )
+
+        start_dt = datetime.fromtimestamp(start_time, tz=timezone.utc)
+        end_dt = datetime.fromtimestamp(end_time, tz=timezone.utc)
+
+        start_str = start_dt.strftime("%Y%m%dT%H%M%SZ")
+        end_str = end_dt.strftime("%Y%m%dT%H%M%SZ")
+
+        query = f'(occur-in-time-range? (make-time "{start_str}") (make-time "{end_str}"))'
+
+        success, ical_objects = client.get_object_list_sync(query, None)
+
+        if not success or not ical_objects:
+            continue
+
+        for ical_obj in ical_objects:
+            try:
+                if hasattr(ical_obj, 'get_summary'):
+                    comp = ical_obj
+                else:
+                    comp = ECal.Component.new_from_string(ical_obj)
+
+                if not comp:
+                    continue
+
+                summary = comp.get_summary() or "(No title)"
+
+                start_timestamp = safe_get_time(comp.get_dtstart())
+                if start_timestamp is None:
+                    continue
+
+                end_timestamp = safe_get_time(comp.get_dtend())
+                if end_timestamp is None or end_timestamp == start_timestamp:
+                    end_timestamp = start_timestamp + 3600
+
+                location = comp.get_location() or ""
+                description = comp.get_description() or ""
+
+                all_events.append({
+                    'summary': summary,
+                    'start': start_timestamp,
+                    'end': end_timestamp,
+                    'location': location,
+                    'description': description,
+                    'calendar': calendar_name
+                })
+            except Exception:
+                continue
+
+    except Exception:
+        continue
+
+all_events.sort(key=lambda x: x['start'])
+print(json.dumps(all_events))

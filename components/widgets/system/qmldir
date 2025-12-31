@@ -1,0 +1,6 @@
+BatteryBarWidget 1.0 BatteryBarWidget.qml
+BluetoothBarWidget 1.0 BluetoothBarWidget.qml
+RunningAppsWidget 1.0 RunningAppsWidget.qml
+SystemMonitorWidget 1.0 SystemMonitorWidget.qml
+VolumeBarWidget 1.0 VolumeBarWidget.qml
+WifiBarWidget 1.0 WifiBarWidget.qml

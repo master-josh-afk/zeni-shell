@@ -1,0 +1,6 @@
+module tabs
+
+DisplayTab 1.0 DisplayTab.qml
+AppsTab 1.0 AppsTab.qml
+ProfileTab 1.0 ProfileTab.qml
+AppearanceTab 1.0 AppearanceTab.qml

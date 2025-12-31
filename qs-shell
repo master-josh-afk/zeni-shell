@@ -1,0 +1,238 @@
+#!/bin/bash
+# qs-shell - Helper script for controlling the Quickshell desktop shell via IPC
+# Usage: qs-shell <command> [args...]
+
+set -e
+
+# Config name (the directory name under ~/.config/quickshell/)
+CONFIG_NAME="shell"
+
+# IPC target name (registered in IpcService.qml)
+SHELL_TARGET="shell"
+
+show_help() {
+    cat << 'EOF'
+qs-shell - Control your Quickshell desktop shell via IPC
+
+USAGE:
+    qs-shell <command> [arguments...]
+
+COMMANDS:
+    Wallpaper:
+        wallpaper               Open the wallpaper picker dialog
+        set-wallpaper <path>    Set wallpaper to the specified image path
+        get-wallpaper           Print current wallpaper path
+        clear-wallpaper         Remove current wallpaper
+
+    Settings:
+        settings                Open settings window
+        settings <section>      Open settings at specific section (0-7)
+                                0=Network, 1=Sound, 2=Display, 3=Power
+                                4=Personalization, 5=Apps, 6=Privacy, 7=About
+        close-settings          Close settings window
+        toggle-settings         Toggle settings window
+
+    Popups:
+        dashboard               Open dashboard popup
+        volume                  Open volume popup
+        wifi                    Open WiFi popup
+        bluetooth               Open Bluetooth popup
+        battery                 Open battery popup
+        power                   Open power menu
+        calendar                Open calendar popup
+        sysmon                  Open system monitor popup
+        clipboard               Open clipboard manager
+        uitest                  Open UI components test popup
+        webapp                  Open web app creator dialog
+        set-dashboard-icon <icon> Change dashboard icon (e.g. dashboard, grid_view)
+        close-popups            Close all popups
+
+    Volume Control:
+        volume-up [amount]      Increase volume (default: 5%)
+        volume-down [amount]    Decrease volume (default: 5%)
+        volume-set <percent>    Set volume to specific percentage
+        mute                    Toggle mute
+        get-volume              Get current volume percentage
+
+    Utility:
+        ping                    Test IPC connection (returns 'pong')
+        reload                  Reload the shell
+        help                    Show available IPC commands
+
+    Testing:
+        test-notification [TYPE]  Send test notification
+                                  Types: normal, critical, actions, long, low
+        test-burst [COUNT]        Send multiple test notifications (default 3)
+
+EXAMPLES:
+    qs-shell wallpaper
+    qs-shell set-wallpaper ~/Pictures/wallpaper.png
+    qs-shell settings 4
+    qs-shell set-volume 50
+    qs-shell toggle-settings
+    qs-shell test-notification critical
+    qs-shell test-burst 5
+
+EOF
+}
+
+# Check if qs command exists
+if ! command -v qs &> /dev/null; then
+    echo "Error: 'qs' command not found. Is Quickshell installed?" >&2
+    exit 1
+fi
+
+# Helper function for IPC calls
+ipc_call() {
+    qs -c "$CONFIG_NAME" ipc call "$SHELL_TARGET" "$@"
+}
+
+ipc_show() {
+    qs -c "$CONFIG_NAME" ipc show "$@"
+}
+
+# No arguments - show help
+if [[ $# -eq 0 ]]; then
+    show_help
+    exit 0
+fi
+
+command="$1"
+shift
+
+case "$command" in
+    # Wallpaper commands
+    wallpaper)
+        ipc_call wallpaper
+        ;;
+    set-wallpaper|setwallpaper)
+        if [[ -z "$1" ]]; then
+            echo "Error: Path required. Usage: qs-shell set-wallpaper <path>" >&2
+            exit 1
+        fi
+        # Expand to absolute path
+        path="$(realpath "$1" 2>/dev/null || echo "$1")"
+        ipc_call setWallpaper "$path"
+        ;;
+    get-wallpaper|getwallpaper)
+        ipc_call getWallpaper
+        ;;
+    clear-wallpaper|clearwallpaper)
+        ipc_call clearWallpaper
+        ;;
+
+    # Settings commands
+    settings)
+        if [[ -n "$1" ]]; then
+            ipc_call settingsSection "$1"
+        else
+            ipc_call settings
+        fi
+        ;;
+    close-settings|closesettings)
+        ipc_call closeSettingsWindow
+        ;;
+    toggle-settings|togglesettings)
+        ipc_call toggleSettingsWindow
+        ;;
+
+    # Popup commands
+    uitest|ui-test|components-test)
+        ipc_call uitest
+        ;;
+    dashboard)
+        ipc_call dashboard
+        ;;
+    volume)
+        ipc_call volume
+        ;;
+    wifi)
+        ipc_call wifi
+        ;;
+    bluetooth|bt)
+        ipc_call bluetooth
+        ;;
+    battery)
+        ipc_call battery
+        ;;
+    power)
+        ipc_call power
+        ;;
+    calendar)
+        ipc_call calendar
+        ;;
+    sysmon|system-monitor)
+        ipc_call sysmon
+        ;;
+    clipboard)
+        ipc_call clipboard
+        ;;
+    webapp|web-app|createwebapp)
+        ipc_call webapp
+        ;;
+    close-popups|closepopups)
+        ipc_call closePopups
+        ;;
+    set-dashboard-icon|setdashboardicon)
+        if [[ -z "$1" ]]; then
+            echo "Error: Icon name required. Usage: qs-shell set-dashboard-icon <icon>" >&2
+            exit 1
+        fi
+        ipc_call setDashboardIcon "$1"
+        ;;
+
+    # Volume control
+    set-volume|setvolume)
+        if [[ -z "$1" ]]; then
+            echo "Error: Volume level required (0-100). Usage: qs-shell set-volume <level>" >&2
+            exit 1
+        fi
+        ipc_call setVolume "$1"
+        ;;
+    get-volume|getvolume)
+        ipc_call getVolume
+        ;;
+    mute)
+        ipc_call mute
+        ;;
+    is-muted|ismuted)
+        ipc_call isMuted
+        ;;
+
+    # Utility
+    ping)
+        ipc_call ping
+        ;;
+    reload)
+        ipc_call reload
+        ;;
+    
+    help|--help|-h)
+        show_help
+        ;;
+    ipc-help)
+        # Show raw IPC help from the shell
+        ipc_call help
+        ;;
+    show)
+        # Show all registered IPC handlers
+        ipc_show
+        ;;
+
+    # Test notifications
+    test-notification|testnotification|test-notif)
+        type="${1:-normal}"
+        ipc_call testNotification "$type"
+        ;;
+    test-burst|testburst|test-notifications)
+        count="${1:-3}"
+        ipc_call testNotificationBurst "$count"
+        ;;
+
+    # Unknown command - try passing directly to IPC
+    *)
+        echo "Unknown command: $command" >&2
+        echo "Run 'qs-shell help' for usage information." >&2
+        exit 1
+        ;;
+esac
